@@ -25,6 +25,8 @@ The artwork is flush with the lid and 0.6 mm deep, so the color only changes in 
 
 Single color without an AMS, with engraved lettering: `lid.stl` (top side on the print bed), `base.stl` and `clamp_plate_print_2x.stl` twice.
 
+To look at in Blender or similar, not for printing: `enclosure_assembled.stl` shows the closed enclosure in millimeters (import into Blender with scale 0.001).
+
 **PETG** (not PLA, it can get warm next to the boiler), 0.2 mm layers, 3 walls, 20 % infill,
 no supports, around 79 g.
 
