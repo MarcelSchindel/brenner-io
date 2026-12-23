@@ -352,48 +352,57 @@ func (v *Connection) Introduce() (Info, []Entity, error) {
 
 // Receive subscribes to all states and calls f for each one until ctx ends or the connection drops.
 func (v *Connection) Receive(ctx context.Context, f func(State)) error {
-	return v.listen(ctx, msgSubscribeStates, nil, func(msgType uint16, b []byte) error {
-		var z State
-		switch msgType {
-		case msgBinaryState:
-			z.Kind = Binary
-		case msgSensorState:
-			z.Kind = Number
-		case msgTextState:
-			z.Kind = TextKind
-		default:
-			return nil
+	return v.listen(ctx, func(msgType uint16, b []byte) error {
+		z, ok, err := parseState(msgType, b)
+		if ok {
+			f(z)
 		}
-		err := eachField(b, func(nr int, n uint64, d []byte) {
-			switch {
-			case nr == 1:
-				z.Key = uint32(n)
-			case nr == 3:
-				z.Missing = n != 0
-			case nr == 2 && z.Kind == Binary:
-				z.Enabled = n != 0
-			case nr == 2 && z.Kind == Number:
-				z.Number = toFloat(uint32(n))
-			case nr == 2:
-				z.Text = string(d)
-			}
-		})
-		if err != nil {
-			return err
-		}
-		f(z)
-		return nil
-	})
+		return err
+	}, request{msgSubscribeStates, nil})
 }
 
-// Logs subscribes to the log output, starting with a dump of the configuration. f gets each message
-// as the device wrote it, with color codes and line breaks. An error from f ends the subscription.
-func (v *Connection) Logs(ctx context.Context, f func(message string) error) error {
-	request := appendVarint(nil, 1, 7) // everything the firmware was built with
-	request = appendVarint(request, 2, 1)
-	return v.listen(ctx, msgSubscribeLogs, request, func(msgType uint16, b []byte) error {
+// parseState reads a state message. false: another kind of message.
+func parseState(msgType uint16, b []byte) (z State, ok bool, err error) {
+	switch msgType {
+	case msgBinaryState:
+		z.Kind = Binary
+	case msgSensorState:
+		z.Kind = Number
+	case msgTextState:
+		z.Kind = TextKind
+	default:
+		return z, false, nil
+	}
+	err = eachField(b, func(nr int, n uint64, d []byte) {
+		switch {
+		case nr == 1:
+			z.Key = uint32(n)
+		case nr == 3:
+			z.Missing = n != 0
+		case nr == 2 && z.Kind == Binary:
+			z.Enabled = n != 0
+		case nr == 2 && z.Kind == Number:
+			z.Number = toFloat(uint32(n))
+		case nr == 2:
+			z.Text = string(d)
+		}
+	})
+	return z, err == nil, err
+}
+
+// Logs subscribes to the log output, starting with a dump of the configuration, and to all states.
+// message gets each log message as the device wrote it, with color codes and line breaks.
+// An error from one of the functions ends the subscription.
+func (v *Connection) Logs(ctx context.Context, message func(string) error, state func(State) error) error {
+	options := appendVarint(nil, 1, 7) // everything the firmware was built with
+	options = appendVarint(options, 2, 1)
+	return v.listen(ctx, func(msgType uint16, b []byte) error {
 		if msgType != msgLog {
-			return nil
+			z, ok, err := parseState(msgType, b)
+			if ok {
+				return state(z)
+			}
+			return err
 		}
 		var text string
 		if err := eachField(b, func(nr int, _ uint64, d []byte) {
@@ -403,14 +412,21 @@ func (v *Connection) Logs(ctx context.Context, f func(message string) error) err
 		}); err != nil {
 			return err
 		}
-		return f(text)
-	})
+		return message(text)
+	}, request{msgSubscribeLogs, options}, request{msgSubscribeStates, nil})
 }
 
-// listen sends a subscription and passes on every message until ctx ends, f fails or the connection drops.
-func (v *Connection) listen(ctx context.Context, subscribe uint16, body []byte, f func(uint16, []byte) error) error {
-	if err := v.send(subscribe, body); err != nil {
-		return err
+type request struct {
+	msgType uint16
+	body    []byte
+}
+
+// listen sends the requests and passes on every message until ctx ends, f fails or the connection drops.
+func (v *Connection) listen(ctx context.Context, f func(uint16, []byte) error, requests ...request) error {
+	for _, r := range requests {
+		if err := v.send(r.msgType, r.body); err != nil {
+			return err
+		}
 	}
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()

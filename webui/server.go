@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"math"
 	"net/http"
@@ -401,19 +402,48 @@ var timeField = regexp.MustCompile(`,"time":\d+,"burner_since"`)
 
 func withoutTime(b []byte) []byte { return timeField.ReplaceAll(b, nil) }
 
+var streamKeepAlive, streamWriteTimeout = 20 * time.Second, 15 * time.Second
+
+// stream sends server-sent events for as long as f runs.
 func stream(rw http.ResponseWriter, r *http.Request, f func(func(string, []byte) error) error) error {
 	c := http.NewResponseController(rw)
 	rw.Header().Set("Content-Type", "text/event-stream")
 	rw.Header().Set("X-Accel-Buffering", "no")
-	f(func(kind string, b []byte) error {
-		if kind != "" {
-			fmt.Fprintf(rw, "event: %s\n", kind)
-		}
-		c.SetWriteDeadline(time.Now().Add(15 * time.Second))
-		if _, err := fmt.Fprintf(rw, "data: %s\n\n", b); err != nil {
+	var mu sync.Mutex
+	write := func(text string) error {
+		mu.Lock()
+		defer mu.Unlock()
+		// With HTTP/2 a deadline also ends a stream that is merely idle, so it only applies while writing
+		c.SetWriteDeadline(time.Now().Add(streamWriteTimeout))
+		defer c.SetWriteDeadline(time.Time{})
+		if _, err := io.WriteString(rw, text); err != nil {
 			return err
 		}
 		return c.Flush()
+	}
+	// Comments keep the connection open when there is nothing to report
+	finished, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		t := time.NewTicker(streamKeepAlive)
+		defer t.Stop()
+		for {
+			select {
+			case <-finished:
+				return
+			case <-t.C:
+				if write(":\n\n") != nil {
+					return
+				}
+			}
+		}
+	}()
+	defer func() { close(finished); <-stopped }()
+	f(func(kind string, b []byte) error {
+		if kind != "" {
+			kind = "event: " + kind + "\n"
+		}
+		return write(kind + "data: " + string(b) + "\n\n")
 	})
 	return nil
 }

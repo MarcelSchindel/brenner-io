@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -42,6 +44,21 @@ func logLines(message string) []string {
 		lines = append(lines, z)
 	}
 	return lines
+}
+
+// stateLine describes a new value the way the ESPHome command line does.
+func stateLine(e esphome.Entity, z esphome.State) string {
+	value := "unknown"
+	switch {
+	case z.Missing, z.Kind == esphome.Number && math.IsNaN(z.Number):
+	case z.Kind == esphome.Binary:
+		value = map[bool]string{true: "on", false: "off"}[z.Enabled]
+	case z.Kind == esphome.TextKind:
+		value = "'" + z.Text + "'"
+	default:
+		value = strings.TrimSpace(strconv.FormatFloat(z.Number, 'f', e.Decimals, 64) + " " + e.Unit)
+	}
+	return "[S][value]: '" + e.Name + "' >> " + value
 }
 
 // deviceLog passes the log output of the device on, over a connection of its own that only exists while someone watches.
@@ -82,8 +99,13 @@ func (s *Server) followDevice(ctx context.Context, f func([]string) error) error
 	defer v.Close()
 	stop := context.AfterFunc(ctx, v.Close)
 	defer stop()
-	if _, _, err := v.Introduce(); err != nil {
+	_, list, err := v.Introduce()
+	if err != nil {
 		return errors.New("lost connection to the device")
+	}
+	entities := map[uint32]esphome.Entity{}
+	for _, z := range list {
+		entities[z.Key] = z
 	}
 	if err := f(nil); err != nil { // tells the page that the connection is up
 		return err
@@ -93,6 +115,8 @@ func (s *Server) followDevice(ctx context.Context, f func([]string) error) error
 			return f(lines)
 		}
 		return nil
+	}, func(z esphome.State) error {
+		return f([]string{stateLine(entities[z.Key], z)})
 	}); err != nil {
 		return errors.New("lost connection to the device")
 	}
