@@ -164,6 +164,10 @@ Nicht getestet werden damit Pegelwandler, LAN und die echten Telegramme deiner A
     cd test
     g++ -std=c++17 -I../components/ems_reader -I../components/ems_simulator test_decoder.cpp ../components/*/ems_decoder.cpp ../components/*/boiler_model.cpp -o t && ./t
 
+## Lizenz
+
+[MIT](LICENSE). Enthaltene Teile von Dritten behalten ihre eigene Lizenz: Poppins (OFL), esptool-js (Apache-2.0) und die Go-Pakete in `webui/vendor/`.
+
 ## Quellen zum Protokoll
 
 - https://github.com/Th3M3/buderus_ems-wiki (Mitschnitte einer GB125 mit MC110 und RC310)

@@ -163,6 +163,10 @@ This does not test the level shifter, LAN or the real telegrams of your boiler.
     cd test
     g++ -std=c++17 -I../components/ems_reader -I../components/ems_simulator test_decoder.cpp ../components/*/ems_decoder.cpp ../components/*/boiler_model.cpp -o t && ./t
 
+## License
+
+[MIT](LICENSE). Included third-party parts keep their own licenses: Poppins (OFL), esptool-js (Apache-2.0) and the Go packages in `webui/vendor/`.
+
 ## Sources for the protocol
 
 - https://github.com/Th3M3/buderus_ems-wiki (recordings of a GB125 with MC110 and RC310)
