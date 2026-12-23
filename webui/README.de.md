@@ -21,6 +21,43 @@ Dann `http://<Adresse des Servers>:8080` öffnen und ein Passwort festlegen. And
 
 Ohne Gerät ausprobieren: auf „Demo ansehen“ klicken.
 
+### Aktualisieren
+
+    git pull && docker compose up -d --build
+
+Einstellungen und Aufzeichnung bleiben erhalten. Hat sich auch die Integration geändert, bietet Home Assistant das Update im Marketplace an.
+
+<details>
+<summary><b>Als LXC auf Proxmox VE</b></summary>
+
+Auf dem Proxmox-Host. `local-lvm` und `vmbr0` anpassen, falls sie bei dir anders heißen. 4 GB Speicher und 30 GB Platz sind für den Firmware-Bau gedacht.
+
+```bash
+pveam update
+T=$(pveam available --section system | awk '/debian-13-standard.*amd64/{print $2}' | tail -1)
+pveam download local "$T"
+ID=$(pvesh get /cluster/nextid)
+pct create $ID local:vztmpl/$T --hostname brennerio-server \
+  --unprivileged 1 --features nesting=1,keyctl=1 \
+  --cores 4 --memory 4096 --swap 1024 --rootfs local-lvm:30 \
+  --net0 name=eth0,bridge=vmbr0,ip=dhcp --onboot 1 --start 1
+sleep 15; pct enter $ID
+```
+
+Danach im Container:
+
+```bash
+apt update && apt install -y curl git
+curl -fsSL https://get.docker.com | sh
+git clone https://github.com/MarcelSchindel/brenner-io /opt/brenner-io
+cd /opt/brenner-io && docker compose up -d --build
+```
+
+Ein Passwort ist nicht gesetzt, mit `pct enter <ID>` auf dem Host kommst du wieder hinein. USB muss nicht durchgereicht werden, das Gerät steckt am PC mit dem Browser.
+Auf dem Host muss `lxc-pve` aktuell sein, sonst bricht Docker mit „permission denied“ ab.
+
+</details>
+
 ## Zwei Varianten
 
 In `compose.yaml` unter `target`:
@@ -39,6 +76,7 @@ Beim ersten Bauen einer Firmware lädt ESPHome seine Compiler nach, das braucht 
    Ist das Gerät schon mit `brennerio.yaml` geflasht, diesen Schritt auslassen.
 2. **Verbinden:** IP-Adresse des Geräts eintragen. Der API-Schlüssel ist der aus Schritt 1, sonst `brennerio_api_key` aus der eigenen `secrets.yaml`.
 3. **Öl und Tank:** Durchsatz aus dem Messprotokoll (kg/h geteilt durch 0,84), Preis und Tankgröße.
+4. **Home Assistant:** freiwillig, siehe unten.
 
 Namen wie `brennerio.local` funktionieren aus dem Container heraus meist nicht, deshalb die IP-Adresse nehmen und im Router fest vergeben.
 

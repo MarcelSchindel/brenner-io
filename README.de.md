@@ -26,7 +26,7 @@ Welche Kessel sonst passen sollten, steht in der **[Kompatibilitätsliste](docs/
 ![Brenner:IO neben der Heizung, verbunden mit Servicebuchse, Netzwerk und Netzteil](docs/images/in-use.de.jpg)
 
 > [!NOTE]
-> **Stand Dezember 2026:** Die Firmware lässt sich bauen, lief aber noch nicht an der echten Heizung. Das Gehäuse wurde noch nicht gedruckt.
+> **Stand Dezember 2026:** Firmware, Weboberfläche und Home Assistant laufen zusammen auf dem echten Waveshare-Board, mit der eingebauten simulierten Heizung. An einer echten Heizung hing noch nichts, und das Gehäuse wurde noch nicht gedruckt.
 > Die Bilder zeigen die Variante mit Display. Es ist optional, und die Firmware kann es noch nicht ansteuern.
 
 ## Werte
@@ -105,7 +105,7 @@ Alles läuft über die Weboberfläche, einen Docker-Container im Heimnetz. Sie b
     cd brenner-io
     docker compose up -d --build
 
-Danach `http://<Adresse des Servers>:8080` öffnen und den vier Schritten unter „Einrichtung“ folgen. Mehr dazu in der **[Anleitung zur Weboberfläche](webui/README.de.md)**.
+Danach `https://<Adresse des Servers>:8443` mit Chrome oder Edge öffnen, die Zertifikatswarnung einmal bestätigen und den vier Schritten unter „Einrichtung“ folgen. Das Aufspielen per USB braucht https, für alles andere reicht `http://<Adresse des Servers>:8080`. Mehr dazu in der **[Anleitung zur Weboberfläche](webui/README.de.md)**.
 
 [![Weboberfläche von Brenner:IO mit erfundenen Demo-Werten](docs/images/webui.de.jpg)](https://marcelschindel.github.io/brenner-io/)
 
@@ -119,7 +119,11 @@ Danach `http://<Adresse des Servers>:8080` öffnen und den vier Schritten unter 
 
 </details>
 
-## Testen ohne Heizung (M5Stack Atom Lite)
+## Testen ohne Heizung
+
+Bau die Firmware mit „Mit erfundenen Werten testen“, dann spielt sich das Waveshare-Board selbst eine Heizung vor. So prüfst du Netzwerk, Oberfläche und Home Assistant, bevor etwas angeschlossen ist.
+
+### Mit einem M5Stack Atom Lite
 
 `brennerio-test.yaml` simuliert die Heizung und wertet die Telegramme über einen echten UART aus.
 Installation wie „Nur mit ESPHome“, nur mit dieser Datei. Es wird nur USB angeschlossen. In Home Assistant erscheint ein eigenes Gerät "Brenner:IO TEST".

@@ -21,6 +21,43 @@ Then open `http://<address of the server>:8080` and set a password. Different po
 
 To try it without a device, click "View demo".
 
+### Updating
+
+    git pull && docker compose up -d --build
+
+Settings and recordings are kept. If the integration has changed as well, Home Assistant offers the update in the Marketplace.
+
+<details>
+<summary><b>As an LXC on Proxmox VE</b></summary>
+
+On the Proxmox host. Adjust `local-lvm` and `vmbr0` if yours have other names. 4 GB of memory and 30 GB of space are meant for building the firmware.
+
+```bash
+pveam update
+T=$(pveam available --section system | awk '/debian-13-standard.*amd64/{print $2}' | tail -1)
+pveam download local "$T"
+ID=$(pvesh get /cluster/nextid)
+pct create $ID local:vztmpl/$T --hostname brennerio-server \
+  --unprivileged 1 --features nesting=1,keyctl=1 \
+  --cores 4 --memory 4096 --swap 1024 --rootfs local-lvm:30 \
+  --net0 name=eth0,bridge=vmbr0,ip=dhcp --onboot 1 --start 1
+sleep 15; pct enter $ID
+```
+
+Then inside the container:
+
+```bash
+apt update && apt install -y curl git
+curl -fsSL https://get.docker.com | sh
+git clone https://github.com/MarcelSchindel/brenner-io /opt/brenner-io
+cd /opt/brenner-io && docker compose up -d --build
+```
+
+No password is set, `pct enter <ID>` on the host gets you back in. USB does not have to be passed through, the device is plugged into the PC with the browser.
+The container needs a current `lxc-pve` on the host, otherwise Docker stops with "permission denied".
+
+</details>
+
 ## Two variants
 
 In `compose.yaml` under `target`:
@@ -39,6 +76,7 @@ When building a firmware for the first time, ESPHome downloads its compilers. Th
    If the device has already been flashed with `brennerio.yaml`, skip this step.
 2. **Connect:** enter the IP address of the device. The API key is the one from step 1, otherwise `brennerio_api_key` from your own `secrets.yaml`.
 3. **Oil and tank:** flow rate from the service report (kg/h divided by 0.84), price and tank size.
+4. **Home Assistant:** optional, see below.
 
 Names like `brennerio.local` usually do not work from inside the container, so use the IP address and assign it permanently in your router.
 

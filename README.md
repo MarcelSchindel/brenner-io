@@ -26,7 +26,7 @@ The **[compatibility list](docs/compatibility.md)** shows which other boilers sh
 ![Brenner:IO next to the boiler, connected to service socket, network and power supply](docs/images/in-use.en.jpg)
 
 > [!NOTE]
-> **As of December 2026:** the firmware builds, but has not run on the real boiler yet. The enclosure has not been printed yet.
+> **As of December 2026:** firmware, web interface and Home Assistant run together on the real Waveshare board, with the built-in simulated boiler. Nothing has been connected to a real boiler yet, and the enclosure has not been printed yet.
 > The pictures show the version with a display. It is optional, and the firmware cannot drive it yet.
 
 ## Values
@@ -105,7 +105,7 @@ Everything runs through the web interface, a Docker container in your home netwo
     cd brenner-io
     docker compose up -d --build
 
-Then open `http://<address of the server>:8080` and follow the four steps under "Setup". More in the **[guide to the web interface](webui/README.md)**.
+Then open `https://<address of the server>:8443` with Chrome or Edge, confirm the certificate warning once and follow the four steps under "Setup". Flashing over USB needs https, `http://<address of the server>:8080` is enough for everything else. More in the **[guide to the web interface](webui/README.md)**.
 
 [![Brenner:IO web interface with made-up demo values](docs/images/webui.en.jpg)](https://marcelschindel.github.io/brenner-io/)
 
@@ -119,7 +119,11 @@ Then open `http://<address of the server>:8080` and follow the four steps under 
 
 </details>
 
-## Testing without a boiler (M5Stack Atom Lite)
+## Testing without a boiler
+
+Build the firmware with "Test with made-up values", and the Waveshare board simulates a boiler for itself. Network, web interface and Home Assistant can be checked that way before anything is connected.
+
+### With an M5Stack Atom Lite
 
 `brennerio-test.yaml` simulates the boiler and decodes the telegrams over a real UART.
 Install it as described under "With ESPHome only", just with this file. Connect nothing but USB. A separate device "Brenner:IO TEST" appears in Home Assistant.
