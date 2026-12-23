@@ -25,7 +25,7 @@ Das Motiv liegt bündig im Deckel und ist 0,6 mm tief, die Farbe wechselt also n
 
 Einfarbig ohne AMS, mit eingravierter Schrift: `lid.stl` (Oberseite auf dem Druckbett), `base.stl` und zweimal `clamp_plate_print_2x.stl`.
 
-Zum Anschauen in Blender oder ähnlichem, nicht zum Drucken: `enclosure_assembled.stl` zeigt das geschlossene Gehäuse in Millimetern (in Blender mit Scale 0.001 importieren).
+Zum Anschauen in Blender oder ähnlichem, nicht zum Drucken: `enclosure_assembled.stl` zeigt das geschlossene Gehäuse in Millimetern (in Blender mit Scale 0.001 importieren), `enclosure_assembled.glb` dasselbe in Farbe.
 
 **PETG** (kein PLA, neben der Heizung kann es warm werden), 0,2 mm Schicht, 3 Wände, 20 % Füllung,
 keine Stützen, rund 79 g.
