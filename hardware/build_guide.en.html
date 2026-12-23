@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Build guide EMS level shifter</title><style>
+@page{size:A4;margin:14mm 14mm 14mm}*{box-sizing:border-box}body{font:11pt/1.45 Arial,Helvetica,sans-serif;color:#16191d;margin:0}
+h1{font-size:21pt;line-height:1.15;margin:0 0 3mm}h2{font-size:15pt;margin:0 0 3mm;break-after:avoid}h3{font-size:12pt;margin:5mm 0 1.5mm;break-after:avoid}p{margin:0 0 2.5mm}
+section{break-before:page}section:first-of-type{break-before:auto}ol,ul{margin:0 0 3mm;padding-left:6mm}li{margin-bottom:1.2mm}
+table{border-collapse:collapse;width:100%;margin:0 0 4mm;font-size:10.5pt}td,th{border-bottom:1px solid #cfd4d9;padding:1.35mm 2mm;text-align:left;vertical-align:top}th{background:#eef1f4}tr{break-inside:avoid}
+.warn{border:2px solid #c22;background:#fff2f0;padding:3mm 4mm;margin:0 0 4mm;break-inside:avoid}.warn b:first-child{color:#b01515}svg{width:100%;height:auto;display:block}
+.sw{display:inline-block;width:4mm;height:4mm;margin-right:2mm;vertical-align:-.6mm}td:first-child{white-space:nowrap}</style>
+<section><h1>Build guide: level shifter for the oil boiler</h1>
+<p>This small board translates the Buderus EMS bus (around 10 to 15 V) to 3.3 V so that an ESP32 can read along. It only reads. There is no transmitter.</p>
+<p><b>Boiler (BUS terminal)</b> → 2 wires → <b>level shifter</b> → 3 wires → <b>Waveshare ESP32-S3-ETH</b> → LAN</p>
+<div class="warn"><b>Caution.</b> Before working on the control unit, switch off the boiler at the emergency switch and at the circuit breaker, secure it against being switched on again and verify that it is dead. There is also 230 V right next to the bus terminals. Never connect the bus line directly to the ESP32.</div>
+<h2>Parts</h2><table><tr><th>Qty</th><th>Part</th><th>In the plan</th></tr>
+<tr><td>1</td><td>LM393N, DIP-8, with 8-pin IC socket</td><td>U1</td></tr><tr><td>4</td><td>Schottky diode BAT46</td><td>D1 to D4</td></tr><tr><td>1</td><td>Diode 1N4148</td><td>D5</td></tr>
+<tr><td>2</td><td>Resistor 10 kΩ</td><td>R1, R4</td></tr><tr><td>1</td><td>Resistor 360 Ω</td><td>R2</td></tr><tr><td>1</td><td>Resistor 47 kΩ</td><td>R3</td></tr><tr><td>1</td><td>Resistor 100 kΩ</td><td>R5</td></tr><tr><td>2</td><td>Resistor 4.7 kΩ</td><td>R6, R7</td></tr>
+<tr><td>1</td><td>Ceramic capacitor 68 pF (marked 68)</td><td>C1</td></tr><tr><td>1</td><td>Electrolytic capacitor 10 µF, at least 16 V</td><td>C2</td></tr><tr><td>1</td><td>Ceramic capacitor 1 nF (102)</td><td>C3</td></tr><tr><td>1</td><td>Ceramic capacitor 100 nF (104)</td><td>C4</td></tr>
+<tr><td>1</td><td>Screw terminal, 2-pin, 5.08 mm pitch</td><td>J1</td></tr><tr><td>1</td><td>Pin header 1×3, 2.54 mm pitch</td><td>J2</td></tr>
+<tr><td>1</td><td>Perfboard 5 × 7 cm with 24 × 18 holes, separate solder pads</td><td></td></tr><tr><td>1</td><td>Tinned wire 0.6 mm, about 1 m</td><td></td></tr>
+<tr><td>3</td><td>Dupont wires female to female, 20 cm</td><td></td></tr></table>
+<p>All resistors 1/4 W. Count the holes of the board before soldering: it really must be 24 × 18.</p></section>
+<section><h2>Schematic</h2>[[schematic]]
+<h3>How it works</h3><p>D1 to D4 make the polarity of the bus irrelevant. When the bus voltage changes, so does the small current through R1 and R2. C2 and C3 pass this change on to comparator U1A. RX then carries the signal at 3.3 V. The bus is loaded with about 1.4 mA.</p></section>
+<section><h2>Component side (from above)</h2><p>Board in landscape, hole 1/1 at the top left. Positions are always <b>column/row</b>. The pale lines show where the wire will run on the bottom later.</p>[[front]]
+<h3>Order of assembly</h3><p>From flat to tall. Insert, turn over, solder, trim the leads.</p></section>
+<section><h2>Assembly checklist</h2><table><tr><th></th><th>Part</th><th>Value</th><th>Holes (column/row)</th><th>Note</th></tr>[[parts]]</table>
+<p>Put the LM393 into its socket only after the continuity test. Notch and dot face up, pin 1 is at the top left.</p></section>
+<section><h2>Solder side (from below, mirrored)</h2><p>This is what the board looks like when you turn it over sideways. <b>Column 1 is now on the right.</b> Run the wire along the colored lines and solder it at every connection. Different colors must not touch.</p>[[back]]</section>
+<section><h2>Connection list</h2><p>Everything in one row belongs together. Check it with a continuity tester.</p><table><tr><th>Net</th><th>Connections (column/row)</th></tr>[[nets]]</table>
+<p>IC pin 7 (<b>[[U1.7]]</b>) stays unconnected.</p></section>
+<section><h2>Tests before connecting it to the boiler</h2>
+<h3>1. Without IC, without power</h3><ul><li>☐ Every row of the connection list has continuity.</li><li>☐ No continuity between VBUS, GND and 3V3.</li><li>☐ No continuity between terminal 1 and terminal 2.</li></ul>
+<h3>2. With IC, on the Waveshare board and with a 9 V battery</h3><ol><li>Connect only 3V3 and GND to the Waveshare board. <b>Leave RX open for now.</b></li><li>Power the Waveshare board over USB-C.</li><li>Connect a 9 V battery to screw terminal J1, polarity does not matter.</li><li>Measure against GND:</li></ol>
+<table><tr><th>Test point</th><th>Hole</th><th>Expected</th><th>Measured</th></tr>
+<tr><td>3V3 (IC pin 8)</td><td>[[U1.8]]</td><td>3.2 to 3.4 V</td><td></td></tr><tr><td>VBUS (ring of D1)</td><td>[[D1.K]]</td><td>about 0.6 V below the battery voltage</td><td></td></tr>
+<tr><td>U_REF (anode of D5)</td><td>[[D5.A]]</td><td>0.5 to 0.7 V</td><td></td></tr><tr><td>IC pin 3</td><td>[[U1.3]]</td><td>same as U_REF</td><td></td></tr>
+<tr><td>IC pin 2</td><td>[[U1.2]]</td><td>about 0.05 V less than pin 3</td><td></td></tr><tr><td>RX at header J2</td><td>[[J2.RX]]</td><td>about 3.3 V, <b>never more than 3.4 V</b></td><td></td></tr></table>
+<p>Reverse the battery and measure again: the values must stay the same. Only then connect RX to IO16.</p>
+<h3>Wires to the Waveshare board</h3><table><tr><th>Level shifter J2</th><th>Waveshare (as printed)</th></tr><tr><td>3V3</td><td>3V3 – <b>not</b> 3V3_EN right next to it, not VSYS or VBUS</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>RX</td><td>IO16</td></tr></table></section>
+<section><h2>Connecting it to the boiler</h2><div class="warn"><b>Boiler off.</b> Emergency switch and circuit breaker off, secure them, verify that it is dead.</div>
+<ol><li>Put both boards into a closed plastic enclosure. The solder side must not touch anything conductive.</li><li>Connect a two-core cable, e.g. J-Y(St)Y 2×2×0.6, to screw terminal J1.</li>
+<li>Connect the other end to the orange <b>BUS</b> terminal in the MC110 control unit, in parallel with the RC300. If the terminal is occupied, use twin ferrules. Polarity does not matter.</li><li>Add strain relief and keep the cable away from 230 V lines, at least 100 mm.</li>
+<li>Do not connect a cable shield, if there is one, to the board.</li><li>Connect an unshielded network cable (UTP) and the USB-C power supply.</li><li>Close the control unit, switch on the boiler.</li><li>Check: the RC300 works normally and shows no fault.</li></ol>
+<p>If the RC300 reports a bus fault, switch the boiler off again and disconnect the two-core cable. That restores the previous state.</p>
+<div class="warn"><b>No PC on the USB port while the bus is connected.</b> The board is not galvanically isolated, a PC would connect protective earth to the bus. Disconnect the bus before flashing over USB. Later updates run over the network.</div>
+<p>Do not use the 3.5 mm service socket with an ordinary audio cable: its third contact carries 12 V.</p>
+<h3>Status and sources</h3><p>The hole plan has been checked against the connection list by calculation, the circuit has been simulated with 15/10 V, 15.8/10.5 V and 13/9.5 V. This board has not been built or tested on a boiler yet. Circuit: receiver part of the well-known EMS interface, component values from github.com/slebs/gasheater. Connection to the MC110 from github.com/Th3M3/buderus_ems-wiki.</p></section></html>

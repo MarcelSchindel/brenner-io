@@ -1,0 +1,42 @@
+* EMS bus receiver with galvanic isolation: bus 15/10 V, 9600 baud (bit pattern 01010011..., then break)
+.param bit=104.17u
+* Bus source with line resistance
+Bbus b1 0 V = 10 + 5*V(d)
+Vd d 0 PWL FILE_DATA
+Rl b1 l1 10
+Rf l1 l1f 8
+C1 l1f 0b 68p
+Vb2 0b 0 0
+* Bridge
+D2 l1f vbus bat46
+D3 0b vbus bat46
+D4 gndb l1f bat46
+D5 gndb 0b bat46
+* Reference and coupling
+R1 vbus na 10k
+R2 na uref 360
+D6 uref gndb d4148
+C2 na p3 10u
+R3 uref p3 47k
+C3 na p2 1n
+R4 uref p2 10k
+R5 p2 gndb 100k
+* Bus side is powered from the bus
+D7 vbus vd1 bat46
+R6 vd1 vin 1k
+C4 vin gndb 10u
+Bldo v33 gndb V = min(3.3, max(0, V(vin,gndb)-0.3))
+Bld vin gndb I = (V(vin,gndb)>3 ? 3m + (V(cmp,gndb)<1 ? 0.33m : 0) : 0)
+* Comparator (open collector) with pull-up
+Bcmp cmp0 gndb V = 1.65*(1+tanh(V(p3,p2)*2000))
+Rc cmp0 cmp 1k
+Cc cmp gndb 100p
+Rg gndb 0 1e9
+.model bat46 D(Is=5u N=1.3 Rs=8 Cjo=10p)
+.model d4148 D(Is=4.35n N=1.906 Rs=0.6458 Cjo=0.73p)
+.control
+tran 2u 60m 0 2u
+wrdata /tmp/sim.txt v(d) v(cmp)-v(gndb) v(vin)-v(gndb) i(Vb2) v(uref)-v(gndb) v(p3)-v(p2)
+quit
+.endc
+.end

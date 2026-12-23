@@ -1,0 +1,6 @@
+*
+!webui
+!components
+!packages
+**/__pycache__
+**/*_test.go

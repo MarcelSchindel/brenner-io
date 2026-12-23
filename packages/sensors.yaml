@@ -1,0 +1,112 @@
+# Entities shared by the real boiler and the test setup
+globals:
+  - id: burner_started
+    type: uint32_t
+    initial_value: "0"
+
+binary_sensor:
+  - platform: ems_reader
+    connected:
+      name: EMS bus
+    burner:
+      name: Burner
+      on_press:
+        - lambda: "id(burner_started) = millis();"
+      on_release:
+        - lambda: |-
+            // Only count runs whose start was actually seen
+            if (id(burner_started) != 0) {
+              id(last_burner_run).publish_state((millis() - id(burner_started)) / 60000.0f);
+              id(burner_started) = 0;
+            }
+    fan:
+      name: Fan
+    ignition:
+      name: Ignition
+    oil_preheater:
+      name: Oil preheater
+    boiler_pump:
+      name: Boiler pump
+    circulation_pump:
+      name: Circulation pump
+    dhw_active:
+      name: Hot water heating
+
+text_sensor:
+  - platform: ems_reader
+    status_code:
+      name: Status code
+    fault:
+      name: Fault
+
+sensor:
+  - platform: ems_reader
+    boiler_temp:
+      name: Boiler temperature
+    boiler_temp_set:
+      name: Boiler target temperature
+    exhaust_temp:
+      name: Exhaust temperature
+    flame_current:
+      name: Flame current
+    status_number:
+      name: Status number
+    burner_starts:
+      name: Burner starts
+      id: burner_starts_total
+    burner_minutes:
+      name: Burner runtime
+      id: burner_minutes_total
+    burner_starts_heating:
+      name: Burner starts heating
+    burner_minutes_heating:
+      name: Burner runtime heating
+    outdoor_temp:
+      name: Outdoor temperature
+    dhw_temp:
+      name: Hot water temperature
+    dhw_temp_set:
+      name: Hot water target temperature
+    hc1_flow_set:
+      name: Flow target circuit 1
+    hc1_room_set:
+      name: Room target circuit 1
+    crc_errors:
+      name: Receive errors
+    # Not used or not confirmed on the GB125, try them if needed:
+    # return_temp:
+    #   name: Return temperature
+    # pressure:
+    #   name: System pressure
+    # hc2_flow_set:
+    #   name: Flow target circuit 2
+
+  - platform: template
+    name: Last burner run
+    id: last_burner_run
+    unit_of_measurement: min
+    device_class: duration
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+
+  - platform: template
+    name: Runtime per start
+    unit_of_measurement: min
+    device_class: duration
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: |-
+      const float starts = id(burner_starts_total).state;
+      return starts > 0 ? id(burner_minutes_total).state / starts : NAN;
+
+  - platform: template
+    name: Estimated oil consumption
+    icon: mdi:oil
+    unit_of_measurement: L
+    device_class: volume
+    state_class: total_increasing
+    accuracy_decimals: 2
+    update_interval: 60s
+    lambda: |-
+      return id(burner_minutes_total).state / 60.0f * static_cast<float>(${oil_liters_per_hour});

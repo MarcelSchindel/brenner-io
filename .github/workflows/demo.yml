@@ -1,0 +1,31 @@
+# Publishes the online demo to GitHub Pages.
+# Needs Settings > Pages > Source: GitHub Actions
+name: Demo
+on:
+  push:
+    branches: [main]
+    paths: [webui/ui/**, webui/demo/**, .github/workflows/demo.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    # Pages is not available for private repositories on the free plan
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: webui/demo/build.sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

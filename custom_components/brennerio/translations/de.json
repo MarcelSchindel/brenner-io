@@ -1,0 +1,171 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Brenner:IO verbinden",
+        "description": "Beides steht in der Brenner:IO-Oberfläche unter Einrichtung, Schritt 4.",
+        "data": {
+          "url": "Adresse von Brenner:IO",
+          "token": "Zugangsschlüssel"
+        },
+        "data_description": {
+          "url": "Zum Beispiel http://192.168.1.20:8080",
+          "token": "Beginnt mit bio_ und darf nur lesen"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "url": "Adresse von Brenner:IO",
+          "token": "Zugangsschlüssel"
+        },
+        "data_description": {
+          "url": "Zum Beispiel http://192.168.1.20:8080",
+          "token": "Leer lassen, wenn er gleich geblieben ist"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neuer Zugangsschlüssel",
+        "description": "Brenner:IO nimmt den gespeicherten Schlüssel nicht mehr an. Den neuen findest du dort unter Einrichtung, Schritt 4.",
+        "data": {
+          "token": "Zugangsschlüssel"
+        }
+      }
+    },
+    "error": {
+      "address": "Das ist keine gültige Adresse",
+      "token": "Der Zugangsschlüssel stimmt nicht",
+      "connection": "Brenner:IO ist dort nicht erreichbar. Läuft der Container, und liegt er im selben Netz?",
+      "not_set_up": "In Brenner:IO ist noch kein Gerät eingerichtet. Verbinde es zuerst oder schalte dort die Demo ein"
+    },
+    "abort": {
+      "already_configured": "Diese Heizung ist schon eingerichtet",
+      "reconfigure_successful": "Verbindung geändert",
+      "reauth_successful": "Schlüssel erneuert",
+      "different_device": "Unter dieser Adresse läuft ein anderes Brenner:IO, oder es ist gerade im Demo-Modus"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "ems_bus": {
+        "name": "EMS-Bus"
+      },
+      "burner": {
+        "name": "Brenner"
+      },
+      "fan": {
+        "name": "Gebläse"
+      },
+      "ignition": {
+        "name": "Zündung"
+      },
+      "oil_preheater": {
+        "name": "Ölvorwärmer"
+      },
+      "boiler_pump": {
+        "name": "Kesselkreispumpe"
+      },
+      "circulation_pump": {
+        "name": "Zirkulationspumpe"
+      },
+      "hot_water_heating": {
+        "name": "Warmwasserbereitung"
+      },
+      "low_oil": {
+        "name": "Öl wird knapp"
+      },
+      "fault_active": {
+        "name": "Heizung gestört"
+      }
+    },
+    "sensor": {
+      "fault": {
+        "name": "Störung"
+      },
+      "status_code": {
+        "name": "Betriebscode"
+      },
+      "status_number": {
+        "name": "Statusnummer"
+      },
+      "boiler_temperature": {
+        "name": "Kesseltemperatur"
+      },
+      "boiler_target_temperature": {
+        "name": "Kessel-Solltemperatur"
+      },
+      "exhaust_temperature": {
+        "name": "Abgastemperatur"
+      },
+      "flame_current": {
+        "name": "Flammenstrom"
+      },
+      "burner_starts": {
+        "name": "Brennerstarts"
+      },
+      "burner_runtime": {
+        "name": "Brennerlaufzeit"
+      },
+      "burner_starts_heating": {
+        "name": "Brennerstarts Heizung"
+      },
+      "burner_runtime_heating": {
+        "name": "Brennerlaufzeit Heizung"
+      },
+      "outdoor_temperature": {
+        "name": "Außentemperatur"
+      },
+      "hot_water_temperature": {
+        "name": "Warmwassertemperatur"
+      },
+      "hot_water_target_temperature": {
+        "name": "Warmwasser-Solltemperatur"
+      },
+      "flow_target_circuit_1": {
+        "name": "Vorlauf-Soll Heizkreis 1"
+      },
+      "room_target_circuit_1": {
+        "name": "Raum-Soll Heizkreis 1"
+      },
+      "receive_errors": {
+        "name": "Empfangsfehler"
+      },
+      "last_burner_run": {
+        "name": "Letzte Brennerlaufzeit"
+      },
+      "runtime_per_start": {
+        "name": "Laufzeit pro Brennerstart"
+      },
+      "estimated_oil_consumption": {
+        "name": "Ölverbrauch geschätzt"
+      },
+      "tank": {
+        "name": "Öl im Tank"
+      },
+      "days_left": {
+        "name": "Öl reicht noch"
+      },
+      "today": {
+        "name": "Ölverbrauch heute"
+      },
+      "month": {
+        "name": "Ölverbrauch diesen Monat"
+      },
+      "month_cost": {
+        "name": "Heizkosten diesen Monat"
+      },
+      "average": {
+        "name": "Ölverbrauch pro Tag im Schnitt"
+      },
+      "price": {
+        "name": "Preis des Öls im Tank"
+      },
+      "market_price": {
+        "name": "Heizölpreis heute"
+      },
+      "fill_level": {
+        "name": "Füllstand im Tank"
+      }
+    }
+  }
+}

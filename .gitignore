@@ -1,0 +1,8 @@
+*.dsn
+*.kicad_prl
+*.whl
+.esphome/
+/test/t
+__pycache__/
+fp-info-cache
+secrets.yaml

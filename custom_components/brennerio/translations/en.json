@@ -1,0 +1,171 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Brenner:IO",
+        "description": "You find both in the Brenner:IO web interface under setup, step 4.",
+        "data": {
+          "url": "Brenner:IO address",
+          "token": "Access key"
+        },
+        "data_description": {
+          "url": "For example http://192.168.1.20:8080",
+          "token": "Starts with bio_ and is read-only"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "data": {
+          "url": "Brenner:IO address",
+          "token": "Access key"
+        },
+        "data_description": {
+          "url": "For example http://192.168.1.20:8080",
+          "token": "Leave empty if unchanged"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New access key",
+        "description": "Brenner:IO no longer accepts the saved key. Copy the new one from setup, step 4.",
+        "data": {
+          "token": "Access key"
+        }
+      }
+    },
+    "error": {
+      "address": "This is not a valid address",
+      "token": "The access key is wrong",
+      "connection": "Brenner:IO cannot be reached there. Is the container running in the same network?",
+      "not_set_up": "No device is set up in Brenner:IO yet. Connect it first or enable the demo"
+    },
+    "abort": {
+      "already_configured": "This boiler is already set up",
+      "reconfigure_successful": "Connection changed",
+      "reauth_successful": "Key renewed",
+      "different_device": "A different Brenner:IO answers at this address, or it is in demo mode"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "ems_bus": {
+        "name": "EMS bus"
+      },
+      "burner": {
+        "name": "Burner"
+      },
+      "fan": {
+        "name": "Fan"
+      },
+      "ignition": {
+        "name": "Ignition"
+      },
+      "oil_preheater": {
+        "name": "Oil preheater"
+      },
+      "boiler_pump": {
+        "name": "Boiler pump"
+      },
+      "circulation_pump": {
+        "name": "Circulation pump"
+      },
+      "hot_water_heating": {
+        "name": "Hot water heating"
+      },
+      "low_oil": {
+        "name": "Oil running low"
+      },
+      "fault_active": {
+        "name": "Boiler fault"
+      }
+    },
+    "sensor": {
+      "fault": {
+        "name": "Fault"
+      },
+      "status_code": {
+        "name": "Status code"
+      },
+      "status_number": {
+        "name": "Status number"
+      },
+      "boiler_temperature": {
+        "name": "Boiler temperature"
+      },
+      "boiler_target_temperature": {
+        "name": "Boiler target temperature"
+      },
+      "exhaust_temperature": {
+        "name": "Exhaust temperature"
+      },
+      "flame_current": {
+        "name": "Flame current"
+      },
+      "burner_starts": {
+        "name": "Burner starts"
+      },
+      "burner_runtime": {
+        "name": "Burner runtime"
+      },
+      "burner_starts_heating": {
+        "name": "Burner starts heating"
+      },
+      "burner_runtime_heating": {
+        "name": "Burner runtime heating"
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "hot_water_temperature": {
+        "name": "Hot water temperature"
+      },
+      "hot_water_target_temperature": {
+        "name": "Hot water target temperature"
+      },
+      "flow_target_circuit_1": {
+        "name": "Flow target circuit 1"
+      },
+      "room_target_circuit_1": {
+        "name": "Room target circuit 1"
+      },
+      "receive_errors": {
+        "name": "Receive errors"
+      },
+      "last_burner_run": {
+        "name": "Last burner run"
+      },
+      "runtime_per_start": {
+        "name": "Runtime per start"
+      },
+      "estimated_oil_consumption": {
+        "name": "Estimated oil consumption"
+      },
+      "tank": {
+        "name": "Oil in tank"
+      },
+      "days_left": {
+        "name": "Oil lasts for"
+      },
+      "today": {
+        "name": "Oil used today"
+      },
+      "month": {
+        "name": "Oil used this month"
+      },
+      "month_cost": {
+        "name": "Heating cost this month"
+      },
+      "average": {
+        "name": "Average oil use per day"
+      },
+      "price": {
+        "name": "Price of oil in tank"
+      },
+      "market_price": {
+        "name": "Heating oil price today"
+      },
+      "fill_level": {
+        "name": "Tank fill level"
+      }
+    }
+  }
+}

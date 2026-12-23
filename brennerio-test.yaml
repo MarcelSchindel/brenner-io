@@ -1,0 +1,78 @@
+# Test setup on an M5Stack Atom Lite: simulated boiler, NO real values.
+# Connect nothing but USB. Never connect this to the EMS bus.
+substitutions:
+  oil_liters_per_hour: "2.0"
+
+esphome:
+  name: brennerio-test
+  friendly_name: "Brenner:IO TEST"
+
+packages:
+  sensors:
+    url: https://github.com/MarcelSchindel/brenner-io
+    ref: main
+    refresh: 5min
+    files: [packages/sensors.yaml]
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret brennerio_api_key
+
+ota:
+  - platform: esphome
+    password: !secret brennerio_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/MarcelSchindel/brenner-io
+      ref: main
+    refresh: 5min
+    components: [ems_reader, ems_simulator]
+
+# Sender and receiver share one pin, so no wire is needed.
+# If "EMS bus" stays disconnected: set rx_pin to GPIO32 and connect
+# G26 to G32 (the two signal pins) on the Grove port.
+ems_reader:
+  id: ems_bus
+  rx_pin:
+    number: GPIO26
+    allow_other_uses: true
+  log_telegrams: true
+
+ems_simulator:
+  id: simulator
+  tx_pin:
+    number: GPIO26
+    allow_other_uses: true
+
+switch:
+  - platform: template
+    name: Simulate fault
+    icon: mdi:alert
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: "id(simulator).set_fault(true);"
+    turn_off_action:
+      - lambda: "id(simulator).set_fault(false);"
+  - platform: template
+    name: Simulate bus failure
+    icon: mdi:lan-disconnect
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: "id(simulator).set_paused(true);"
+    turn_off_action:
+      - lambda: "id(simulator).set_paused(false);"

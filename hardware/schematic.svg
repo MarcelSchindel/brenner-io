@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 640" font-family="Arial,Helvetica,sans-serif" fill="none" stroke="#111" stroke-width="2.2">
+<rect width="1260" height="640" fill="#fff" stroke="none"/>
+<rect x="30" y="215" width="56" height="130" fill="#e3f2e5"/>
+<text x="58" y="205" font-size="17" text-anchor="middle" font-weight="700" fill="#111" stroke="none">J1 BUS</text>
+<text x="58" y="252" font-size="17" text-anchor="middle" font-weight="400" fill="#111" stroke="none">1</text>
+<text x="58" y="322" font-size="17" text-anchor="middle" font-weight="400" fill="#111" stroke="none">2</text>
+<polyline points="86,246 270,246"/>
+<polyline points="86,316 190,316"/>
+<polyline points="190,316 350,316"/>
+<polyline points="130,246 130,276"/>
+<polyline points="130,316 130,286"/>
+<polyline points="115,276 145,276"/>
+<polyline points="115,286 145,286"/>
+<circle cx="130" cy="246" r="4.5" fill="#111" stroke="none"/>
+<circle cx="130" cy="316" r="4.5" fill="#111" stroke="none"/>
+<text x="152" y="287" font-size="15" text-anchor="start" font-weight="400" fill="#111" stroke="none">C1 68 pF</text>
+<polyline points="270,115 270,147"/>
+<polyline points="270,173 270,205"/>
+<path d="M256 173 L284 173 L270 148 Z" fill="#fff"/><path d="M256 147 H284"/>
+<text x="290" y="166" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">D1</text>
+<polyline points="350,115 350,147"/>
+<polyline points="350,173 350,205"/>
+<path d="M336 173 L364 173 L350 148 Z" fill="#fff"/><path d="M336 147 H364"/>
+<text x="370" y="166" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">D3</text>
+<polyline points="270,375 270,407"/>
+<polyline points="270,433 270,465"/>
+<path d="M256 433 L284 433 L270 408 Z" fill="#fff"/><path d="M256 407 H284"/>
+<text x="290" y="426" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">D2</text>
+<polyline points="350,375 350,407"/>
+<polyline points="350,433 350,465"/>
+<path d="M336 433 L364 433 L350 408 Z" fill="#fff"/><path d="M336 407 H364"/>
+<text x="370" y="426" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">D4</text>
+<polyline points="270,205 270,375"/>
+<polyline points="350,205 350,375"/>
+<circle cx="270" cy="246" r="4.5" fill="#111" stroke="none"/>
+<circle cx="350" cy="316" r="4.5" fill="#111" stroke="none"/>
+<polyline points="270,115 270,80 430,80"/>
+<polyline points="350,115 350,80"/>
+<circle cx="350" cy="80" r="4.5" fill="#111" stroke="none"/>
+<polyline points="270,465 270,480 350,480 350,465"/>
+<polyline points="310,480 310,492"/>
+<polyline points="297,492 323,492"/>
+<polyline points="302,497 318,497"/>
+<polyline points="307,502 313,502"/>
+<circle cx="310" cy="480" r="4.5" fill="#111" stroke="none"/>
+<text x="395" y="68" font-size="16" text-anchor="middle" font-weight="700" fill="#cc2a2a" stroke="none">VBUS</text>
+<text x="310" y="535" font-size="15" text-anchor="middle" font-weight="400" fill="#111" stroke="none">D1 to D4: BAT46</text>
+<polyline points="430,80 430,99"/>
+<polyline points="430,151 430,170"/>
+<rect x="421" y="99" width="18" height="52" fill="#fff"/>
+<text x="446" y="123" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">R1</text>
+<text x="446" y="142" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">10 kΩ</text>
+<polyline points="430,170 430,235"/>
+<polyline points="430,235 430,254"/>
+<polyline points="430,306 430,325"/>
+<rect x="421" y="254" width="18" height="52" fill="#fff"/>
+<text x="414" y="278" font-size="16" text-anchor="end" font-weight="400" fill="#111" stroke="none">R2</text>
+<text x="414" y="297" font-size="16" text-anchor="end" font-weight="400" fill="#111" stroke="none">360 Ω</text>
+<circle cx="430" cy="200" r="4.5" fill="#111" stroke="none"/>
+<text x="420" y="196" font-size="16" text-anchor="end" font-weight="700" fill="#7d48c4" stroke="none">NA</text>
+<polyline points="430,325 430,380"/>
+<circle cx="430" cy="360" r="4.5" fill="#111" stroke="none"/>
+<text x="420" y="356" font-size="16" text-anchor="end" font-weight="700" fill="#14877f" stroke="none">U_REF</text>
+<polyline points="430,380 430,407"/>
+<path d="M416 407 H444 L430 432 Z" fill="#fff"/><path d="M416 433 H444"/>
+<polyline points="430,433 430,480"/>
+<polyline points="430,480 430,492"/>
+<polyline points="417,492 443,492"/>
+<polyline points="422,497 438,497"/>
+<polyline points="427,502 433,502"/>
+<text x="452" y="424" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">D5</text>
+<text x="452" y="442" font-size="15" text-anchor="start" font-weight="400" fill="#111" stroke="none">1N4148</text>
+<polyline points="430,200 520,200"/>
+<polyline points="520,200 560,200"/>
+<polyline points="570,200 610,200"/>
+<polyline points="560,185 560,215"/>
+<polyline points="570,185 570,215"/>
+<text x="565" y="178" font-size="16" text-anchor="middle" font-weight="400" fill="#111" stroke="none">C2  10 µF</text>
+<text x="548" y="195" font-size="17" text-anchor="middle" font-weight="400" fill="#111" stroke="none">+</text>
+<polyline points="610,200 850,200"/>
+<circle cx="480" cy="200" r="4.5" fill="#111" stroke="none"/>
+<polyline points="480,200 480,290 520,290"/>
+<polyline points="520,290 560,290"/>
+<polyline points="570,290 610,290"/>
+<polyline points="560,275 560,305"/>
+<polyline points="570,275 570,305"/>
+<text x="565" y="268" font-size="16" text-anchor="middle" font-weight="400" fill="#111" stroke="none">C3  1 nF</text>
+<polyline points="610,290 850,290"/>
+<polyline points="430,360 650,360"/>
+<polyline points="650,360 650,335"/>
+<polyline points="650,290 650,245"/>
+<circle cx="650" cy="200" r="4.5" fill="#111" stroke="none"/>
+<path d="M650 335 V245" stroke="#fff" stroke-width="6"/>
+<polyline points="650,360 650,298"/>
+<path d="M650 298 A8 8 0 0 1 650 282"/>
+<polyline points="650,282 650,270"/>
+<polyline points="650,200 650,219"/>
+<polyline points="650,271 650,290"/>
+<rect x="641" y="219" width="18" height="52" fill="#fff"/>
+<text x="666" y="243" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none"></text>
+<text x="666" y="262" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none"></text>
+<text x="666" y="243" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">R3</text>
+<text x="666" y="262" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">47 kΩ</text>
+<polyline points="650,360 750,360"/>
+<circle cx="650" cy="360" r="4.5" fill="#111" stroke="none"/>
+<polyline points="750,290 750,309"/>
+<polyline points="750,361 750,380"/>
+<rect x="741" y="309" width="18" height="52" fill="#fff"/>
+<text x="766" y="333" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">R4</text>
+<text x="766" y="352" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">10 kΩ</text>
+<circle cx="750" cy="290" r="4.5" fill="#111" stroke="none"/>
+<polyline points="750,360 750,380"/>
+<path d="M750 361 V381" stroke="#fff" stroke-width="5"/>
+<polyline points="820,290 820,375"/>
+<circle cx="820" cy="290" r="4.5" fill="#111" stroke="none"/>
+<polyline points="820,375 820,394"/>
+<polyline points="820,446 820,465"/>
+<rect x="811" y="394" width="18" height="52" fill="#fff"/>
+<text x="804" y="418" font-size="16" text-anchor="end" font-weight="400" fill="#111" stroke="none">R5</text>
+<text x="804" y="437" font-size="16" text-anchor="end" font-weight="400" fill="#111" stroke="none">100 kΩ</text>
+<polyline points="820,465 820,477"/>
+<polyline points="807,477 833,477"/>
+<polyline points="812,482 828,482"/>
+<polyline points="817,487 823,487"/>
+<path d="M850 160 L850 330 L970 245 Z" fill="#f1f3f5"/>
+<text x="868" y="206" font-size="22" text-anchor="middle" font-weight="700" fill="#111" stroke="none">+</text>
+<text x="868" y="297" font-size="22" text-anchor="middle" font-weight="700" fill="#111" stroke="none">−</text>
+<text x="896" y="251" font-size="17" text-anchor="middle" font-weight="700" fill="#111" stroke="none">U1A</text>
+<text x="838" y="192" font-size="14" text-anchor="end" font-weight="400" fill="#111" stroke="none">3</text>
+<text x="838" y="282" font-size="14" text-anchor="end" font-weight="400" fill="#111" stroke="none">2</text>
+<text x="980" y="237" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">1</text>
+<polyline points="970,245 1040,245"/>
+<circle cx="1040" cy="245" r="4.5" fill="#111" stroke="none"/>
+<polyline points="1040,245 1040,205"/>
+<polyline points="1040,115 1040,134"/>
+<polyline points="1040,186 1040,205"/>
+<rect x="1031" y="134" width="18" height="52" fill="#fff"/>
+<text x="1056" y="158" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">R6</text>
+<text x="1056" y="177" font-size="16" text-anchor="start" font-weight="400" fill="#111" stroke="none">4.7 kΩ</text>
+<polyline points="1040,115 1040,90"/>
+<text x="1040" y="80" font-size="16" text-anchor="middle" font-weight="700" fill="#f0563a" stroke="none">3V3</text>
+<polyline points="1040,245 1050,245"/>
+<polyline points="1050,245 1069,245"/>
+<polyline points="1121,245 1140,245"/>
+<rect x="1069" y="236" width="52" height="18" fill="#fff"/>
+<text x="1095" y="229" font-size="16" text-anchor="middle" font-weight="400" fill="#111" stroke="none">  </text>
+<text x="1095" y="278" font-size="16" text-anchor="middle" font-weight="400" fill="#111" stroke="none">R7  4.7 kΩ</text>
+<polyline points="1140,245 1170,245"/>
+<rect x="1170" y="180" width="66" height="150" fill="#e9eef5"/>
+<text x="1203" y="170" font-size="16" text-anchor="middle" font-weight="700" fill="#111" stroke="none">J2 ESP32</text>
+<text x="1203" y="212" font-size="16" text-anchor="middle" font-weight="400" fill="#111" stroke="none">3V3</text>
+<text x="1203" y="251" font-size="16" text-anchor="middle" font-weight="700" fill="#111" stroke="none">RX</text>
+<text x="1203" y="305" font-size="16" text-anchor="middle" font-weight="400" fill="#111" stroke="none">GND</text>
+<polyline points="1150,206 1170,206"/>
+<text x="1146" y="212" font-size="15" text-anchor="end" font-weight="400" fill="#f0563a" stroke="none">3V3</text>
+<polyline points="1170,299 1150,299 1150,310"/>
+<polyline points="1150,310 1150,322"/>
+<polyline points="1137,322 1163,322"/>
+<polyline points="1142,327 1158,327"/>
+<polyline points="1147,332 1153,332"/>
+<rect x="900" y="420" width="120" height="120" fill="#f1f3f5"/>
+<text x="960" y="470" font-size="17" text-anchor="middle" font-weight="700" fill="#111" stroke="none">U1</text>
+<text x="960" y="490" font-size="14" text-anchor="middle" font-weight="400" fill="#111" stroke="none">supply</text>
+<text x="910" y="446" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">8</text>
+<text x="910" y="526" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">4</text>
+<polyline points="900,440 870,440 870,425"/>
+<text x="870" y="418" font-size="15" text-anchor="middle" font-weight="400" fill="#f0563a" stroke="none">3V3</text>
+<polyline points="900,520 870,520 870,535"/>
+<polyline points="870,535 870,547"/>
+<polyline points="857,547 883,547"/>
+<polyline points="862,552 878,552"/>
+<polyline points="867,557 873,557"/>
+<polyline points="1020,450 1060,450 1060,520"/>
+<polyline points="1020,500 1060,500"/>
+<circle cx="1060" cy="500" r="4.5" fill="#111" stroke="none"/>
+<polyline points="1060,520 1060,532"/>
+<polyline points="1047,532 1073,532"/>
+<polyline points="1052,537 1068,537"/>
+<polyline points="1057,542 1063,542"/>
+<text x="1026" y="444" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">5</text>
+<text x="1026" y="494" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">6</text>
+<text x="1075" y="480" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">unused inputs</text>
+<text x="1075" y="497" font-size="14" text-anchor="start" font-weight="400" fill="#111" stroke="none">to GND, pin 7 stays open</text>
+<polyline points="1150,555 1150,570"/>
+<text x="1150" y="548" font-size="15" text-anchor="middle" font-weight="400" fill="#f0563a" stroke="none">3V3</text>
+<polyline points="1135,570 1165,570"/>
+<polyline points="1135,580 1165,580"/>
+<polyline points="1150,580 1150,592"/>
+<polyline points="1150,592 1150,604"/>
+<polyline points="1137,604 1163,604"/>
+<polyline points="1142,609 1158,609"/>
+<polyline points="1147,614 1153,614"/>
+<text x="1175" y="580" font-size="15" text-anchor="start" font-weight="400" fill="#111" stroke="none">C4</text>
+<text x="1175" y="597" font-size="15" text-anchor="start" font-weight="400" fill="#111" stroke="none">100 nF</text>
+</svg>
