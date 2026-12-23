@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 DOMAIN = "brennerio"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 UPDATE_INTERVAL = timedelta(seconds=10)
 SIGNAL = f"{DOMAIN}_update"
 PANEL_PATH = "brenner-io"

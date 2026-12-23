@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/MarcelSchindel/brenner-io/webui/esphome"
@@ -33,7 +34,8 @@ type Server struct {
 	k           *Core
 	w           *Workshop
 	noLogin     bool
-	httpsPort   string // as seen from outside, empty without https
+	haSeen      atomic.Int64 // when the integration last fetched values
+	httpsPort   string       // as seen from outside, empty without https
 	mu          sync.Mutex
 	failures    int
 	lockedUntil time.Time
@@ -341,13 +343,15 @@ type state struct {
 	Timestamp   int64              `json:"time"`
 	BurnerSince int64              `json:"burner_since"`
 	HA          HAStatus           `json:"ha"`
+	Integration bool               `json:"integration"` // Home Assistant is fetching values
 }
 
 func (s *Server) state() []byte {
 	k := s.k
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	z := state{Mode: k.e.Mode, Connection: k.link, Readings: map[string]Reading{}, Oil: k.oilStatus(time.Now()), Timestamp: time.Now().Unix(), HA: k.ha}
+	z := state{Mode: k.e.Mode, Connection: k.link, Readings: map[string]Reading{}, Oil: k.oilStatus(time.Now()), Timestamp: time.Now().Unix(), HA: k.ha,
+		Integration: time.Now().Unix()-s.haSeen.Load() < 60}
 	if k.store == nil && z.Mode != "" {
 		z.Mode = "starting"
 	}
@@ -638,7 +642,7 @@ func (s *Server) firmware(http.ResponseWriter, *http.Request) (any, error) {
 		}
 		e = s.k.CurrentSettings()
 	}
-	return map[string]any{"options": e.Firmware, "status": s.w.Status(e.Firmware.Name), "host": e.Host, "https_port": s.httpsPort}, nil
+	return map[string]any{"options": e.Firmware, "status": s.w.Status(e.Firmware.Name), "host": e.Host, "https_port": s.httpsPort, "http_port": env("BRENNERIO_HTTP_PORT", "8080")}, nil
 }
 
 func (s *Server) saveFirmware(rw http.ResponseWriter, r *http.Request) (any, error) {

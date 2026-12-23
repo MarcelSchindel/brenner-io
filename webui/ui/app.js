@@ -17,6 +17,8 @@ const parseInput = (s, decimal) => {
   const [group, point] = LANG === 'de' ? ['.', ','] : [',', '.'];
   return Number(s.includes(point) || new RegExp(`^\\d{1,3}(\\${group}\\d{3})+$`).test(s) ? s.replaceAll(group, '').replace(point, '.') : s.replace(',', '.'));
 };
+// 55.25, 55.50 and 55.75 instead of rounded and seemingly uneven labels
+const axisDecimals = list => [0, 1].find(n => list.every(v => Math.abs(v * 10 ** n - Math.round(v * 10 ** n)) < 1e-6)) ?? 2;
 function duration(s) {
   s = Math.max(0, s);
   if (s < 60) return tr('less than a minute');
@@ -104,7 +106,7 @@ function curve(el, { from, to, points, runs = [], unit = '', decimals = 1, name,
     const f = band ? pf.map(q => q.map((p, i) => (i ? 'L' : 'M') + X(Math.min(p[0], to)).toFixed(1) + ' ' + Y(p[3]).toFixed(1)).join('') + q.toReversed().map(p => 'L' + X(Math.min(p[0], to)).toFixed(1) + ' ' + Y(p[2]).toFixed(1)).join('') + 'Z').join('') : '';
     const fy = H - 22 - band;
     el.innerHTML = `<svg viewBox="0 0 ${B} ${H}" height="${H}" role="img" tabindex="0" aria-label="${tr('{name}, between {min} and {max} {unit}. Use the arrow keys to read values.', { name: esc(name), min: fmt(Math.min(...present.map(p => p[1])), decimals), max: fmt(Math.max(...present.map(p => p[1])), decimals), unit: esc(unit) })}">
-      ${st.map(v => `<line class="gridline" x1="${l}" x2="${B - r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${binary ? tr(['off', 'on'][v]) : fmt(v, 1, 0)}</text>`).join('')}
+      ${st.map(v => `<line class="gridline" x1="${l}" x2="${B - r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${binary ? tr(['off', 'on'][v]) : fmt(v, axisDecimals(st))}</text>`).join('')}
       ${timeMarks(from, to, B - l).map(([t, s]) => X(t) > l + 12 && X(t) < B - 20 ? `<text x="${X(t)}" y="${H - 4}" text-anchor="middle">${s}</text>` : '').join('')}
       ${runs.map(x => `<rect class="run" x="${X(x.start)}" y="${fy}" width="${Math.max(1.5, X(x.end || to) - X(x.start))}" height="8" rx="2"/>`).join('')}
       ${f ? `<path class="band" d="${f}"/>` : ''}<path class="curve" d="${d}"/><g class="pointer" hidden></g></svg><div class="tip" hidden></div>`;
@@ -128,7 +130,7 @@ function bars(el, days) {
     const H = 240, l = 40, r = 4, o = 14, u = 28, st = ticks(0, Math.max(...days.map(t => t.liters), .5)), max = st.at(-1), s = (B - l - r) / days.length, b = Math.max(1, Math.min(36, s - 2));
     const Y = v => o + (max - v) / max * (H - o - u), every = Math.ceil(days.length / Math.floor((B - l) / 58)), today = days.length - 1;
     el.innerHTML = `<svg viewBox="0 0 ${B} ${H}" height="${H}" role="img" tabindex="0" aria-label="${tr('Oil use per day in liters. Use the arrow keys to read values.')}">
-      ${st.map(v => `<line class="gridline" x1="${l}" x2="${B}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, 1, 0)}</text>`).join('')}
+      ${st.map(v => `<line class="gridline" x1="${l}" x2="${B}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, axisDecimals(st))}</text>`).join('')}
       ${days.map((t, i) => { const x = l + i * s + (s - b) / 2, y = Y(t.liters), h = Y(0) - y, q = Math.min(4, h, b / 2); return (h > 0 ? `<path class="bar${i === today ? ' light' : ''}" d="M${x} ${Y(0)}V${y + q}q0-${q} ${q}-${q}h${b - 2 * q}q${q} 0 ${q} ${q}V${Y(0)}z"/>` : '') + ((today - i) % every === 0 ? `<text x="${Math.min(l + i * s + s / 2, B - 16)}" y="${H - 6}" text-anchor="middle">${dayShort(t.day)}</text>` : ''); }).join('')}
       </svg><div class="tip" hidden></div>`;
     const svg = $('svg', el), tip = $('.tip', el), st2 = days.map((t, i) => i); let i = today;
@@ -335,7 +337,7 @@ S.setup = m => {
     <section class="card step" id="ha"><i>4</i><div><div><h2>${tr('Connect to Home Assistant')}</h2><p class="muted" style="margin-top:8px">${tr('Optional. Brenner:IO also works entirely without Home Assistant.')}</p></div>
       <h3>${tr('With a ready-made dashboard')}</h3><p class="muted">${tr('The Brenner:IO integration collects all values from here and adds a ready-made dashboard to the Home Assistant sidebar. Install it once as described in the')} <a href="https://github.com/MarcelSchindel/brenner-io/blob/main/custom_components/brennerio/README${LANG === 'de' ? '.de' : ''}.md" target="_blank" rel="noopener">${tr('instructions</a>. After that, the button opens the setup, where you enter these details:')}</p>
       <p class="msg" id="int-orts" hidden>${tr('You opened Brenner:IO via localhost. Home Assistant needs the address of this computer on your home network, and under WSL Brenner:IO is usually not reachable from outside. The container is best run on your server.')}</p>
-      <p class="muted">${tr('Install the integration first and restart Home Assistant. Without that, the second button shows an error.')}</p><div class="fields copyfields" id="int-showCopy"></div><div class="buttons"><a class="button soft" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=MarcelSchindel&repository=brenner-io&category=integration" target="_blank" rel="noopener">${tr('1. Install with HACS')}</a><a class="button" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=brennerio" target="_blank" rel="noopener">${tr('2. Set up in Home Assistant')}</a><button type="button" class="soft" id="int-update">${tr('Renew key')}</button></div>
+      <p class="muted" id="int-first">${tr('Install the integration first and restart Home Assistant. Without that, the second button shows an error.')}</p><p class="msg good" id="int-connected" hidden>${tr('Connected. Home Assistant is fetching the values, there is nothing left to do here.')}</p><div class="fields copyfields" id="int-showCopy"></div><div class="buttons"><a class="button soft" data-int href="https://my.home-assistant.io/redirect/hacs_repository/?owner=MarcelSchindel&repository=brenner-io&category=integration" target="_blank" rel="noopener">${tr('1. Install with HACS')}</a><a class="button" data-int href="https://my.home-assistant.io/redirect/config_flow_start/?domain=brennerio" target="_blank" rel="noopener">${tr('2. Set up in Home Assistant')}</a><button type="button" class="soft" id="int-update">${tr('Renew key')}</button></div>
       <details style="margin-top:20px"${E.mqtt.enabled ? ' open' : ''}><summary>${tr('Without the integration: ESPHome and MQTT')}</summary><div style="display:grid;gap:14px;margin-top:16px">
       <h3>${tr('Boiler readings')}</h3><p class="muted">${tr('Home Assistant gets these directly from the device. The button opens “Add ESPHome” there, then enter these details:')}</p>
       <div class="fields copyfields" id="ha-showCopy"></div><div class="buttons"><a class="button" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=esphome" target="_blank" rel="noopener">${tr('Add to Home Assistant')}</a></div>
@@ -382,7 +384,9 @@ S.setup = m => {
       $('#ha-showCopy').innerHTML = copyRow('Host', E.host, tr('connect in step 2 first')) + copyRow(tr('Encryption key'), !E.host ? '' : E.key_from_firmware ? F.options.api_key : '', E.host ? tr('see your secrets.yaml') : tr('connect in step 2 first'));
     };
     showCopy(); E.showCopy = showCopy;
-    const showToken = () => { $('#int-showCopy').innerHTML = copyRow(tr('Address of Brenner:IO'), local ? '' : location.origin, tr('http://<server address>:8080')) + copyRow(tr('Access key, read-only'), E.ha_token, ''); };
+    // Home Assistant does not trust the certificate the container issued itself, so it gets the http address
+    const forHA = location.protocol === 'https:' && F.https_port && location.port === F.https_port ? `http://${location.hostname}:${F.http_port}` : location.origin;
+    const showToken = () => { $('#int-showCopy').innerHTML = copyRow(tr('Address of Brenner:IO'), local ? '' : forHA, tr('http://<server address>:8080')) + copyRow(tr('Access key, read-only'), E.ha_token, ''); };
     const local = /^(localhost|127\.|\[::1\])/.test(location.hostname); $('#int-orts').hidden = !local; showToken();
     $('#int-update').onclick = async e => { const b = e.target; if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = tr('Really? Home Assistant will ask for it again'); return; } try { E = { ...await api('ha/token', {}), showCopy: E.showCopy }; showToken(); toast(tr('Key renewed')); } catch (x) { toast(x.message); } delete b.dataset.confirm; b.textContent = tr('Renew key'); };
     for (const x of $$('.copyfields')) x.onclick = async e => {
@@ -452,6 +456,7 @@ S.setup = m => {
   }
   const update = () => {
     const q = $('#mq-s'); if (q) { const h = Z.ha; q.textContent = h.state === 'connected' ? tr('Status: connected, Home Assistant is receiving values') : h.text ? tr('Status: {x}', { x: trServer(h.text) }) : ''; q.closest('.step').classList.toggle('done', h.state === 'connected'); }
+    const i = $('#int-connected'); if (i) { i.hidden = !Z.integration; $('#int-first').hidden = !!Z.integration; $$('#ha [data-int]').forEach(x => x.hidden = !!Z.integration); if (Z.integration) $('#ha').classList.add('done'); }
     const s = $('#ge-s'); if (s) s.textContent = Z.mode === 'device' ? tr('Status: {x}', { x: trServer(Z.connection.text) }) + (Z.connection.state === 'connected' ? tr(' since {x}', { x: dayTime(Z.connection.since) }) : '') : ''; };
   Promise.all([api('settings'), api('firmware')]).then(([e, f]) => { E = e; F = f; if (!gone) render(); }).catch(e => toast(e.message));
   return { update, end: () => { gone = true; log?.close(); stopUSB?.abort(); } };

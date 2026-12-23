@@ -17,6 +17,8 @@ services:
       - "${BRENNERIO_HTTPS_PORT:-8443}:8443"
     environment:
       TZ: Europe/Berlin
+      # The ports as seen from outside
+      BRENNERIO_HTTP_PORT: "${BRENNERIO_PORT:-8080}"
       BRENNERIO_HTTPS_PORT: "${BRENNERIO_HTTPS_PORT:-8443}"
       # Set to 1 only behind a login of your own (e.g. Authelia)
       BRENNERIO_NO_LOGIN: "0"

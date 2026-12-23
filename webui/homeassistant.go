@@ -245,6 +245,7 @@ func (s *Server) haAuthorized(r *http.Request) bool {
 // haData is everything the integration needs for entities and dashboard.
 func (s *Server) haData(http.ResponseWriter, *http.Request) (any, error) {
 	k := s.k
+	s.haSeen.Store(time.Now().Unix())
 	oil, _ := k.haValues(true)
 	type value struct {
 		Name     string `json:"name"`
