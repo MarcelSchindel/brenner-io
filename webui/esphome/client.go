@@ -38,6 +38,8 @@ const (
 	msgBinaryState        = 21
 	msgSensorState        = 25
 	msgTextState          = 27
+	msgSubscribeLogs      = 28
+	msgLog                = 29
 	msgGetTimeRequest     = 36
 	msgGetTimeResponse    = 37
 )
@@ -350,7 +352,64 @@ func (v *Connection) Introduce() (Info, []Entity, error) {
 
 // Receive subscribes to all states and calls f for each one until ctx ends or the connection drops.
 func (v *Connection) Receive(ctx context.Context, f func(State)) error {
-	if err := v.send(msgSubscribeStates, nil); err != nil {
+	return v.listen(ctx, msgSubscribeStates, nil, func(msgType uint16, b []byte) error {
+		var z State
+		switch msgType {
+		case msgBinaryState:
+			z.Kind = Binary
+		case msgSensorState:
+			z.Kind = Number
+		case msgTextState:
+			z.Kind = TextKind
+		default:
+			return nil
+		}
+		err := eachField(b, func(nr int, n uint64, d []byte) {
+			switch {
+			case nr == 1:
+				z.Key = uint32(n)
+			case nr == 3:
+				z.Missing = n != 0
+			case nr == 2 && z.Kind == Binary:
+				z.Enabled = n != 0
+			case nr == 2 && z.Kind == Number:
+				z.Number = toFloat(uint32(n))
+			case nr == 2:
+				z.Text = string(d)
+			}
+		})
+		if err != nil {
+			return err
+		}
+		f(z)
+		return nil
+	})
+}
+
+// Logs subscribes to the log output, starting with a dump of the configuration. f gets each message
+// as the device wrote it, with color codes and line breaks. An error from f ends the subscription.
+func (v *Connection) Logs(ctx context.Context, f func(message string) error) error {
+	request := appendVarint(nil, 1, 7) // everything the firmware was built with
+	request = appendVarint(request, 2, 1)
+	return v.listen(ctx, msgSubscribeLogs, request, func(msgType uint16, b []byte) error {
+		if msgType != msgLog {
+			return nil
+		}
+		var text string
+		if err := eachField(b, func(nr int, _ uint64, d []byte) {
+			if nr == 3 {
+				text = string(d)
+			}
+		}); err != nil {
+			return err
+		}
+		return f(text)
+	})
+}
+
+// listen sends a subscription and passes on every message until ctx ends, f fails or the connection drops.
+func (v *Connection) listen(ctx context.Context, subscribe uint16, body []byte, f func(uint16, []byte) error) error {
+	if err := v.send(subscribe, body); err != nil {
 		return err
 	}
 	ctx, stop := context.WithCancel(ctx)
@@ -386,35 +445,9 @@ func (v *Connection) Receive(ctx context.Context, f func(State)) error {
 		} else if ok {
 			continue
 		}
-		var z State
-		switch msgType {
-		case msgBinaryState:
-			z.Kind = Binary
-		case msgSensorState:
-			z.Kind = Number
-		case msgTextState:
-			z.Kind = TextKind
-		default:
-			continue
-		}
-		err = eachField(b, func(nr int, n uint64, d []byte) {
-			switch {
-			case nr == 1:
-				z.Key = uint32(n)
-			case nr == 3:
-				z.Missing = n != 0
-			case nr == 2 && z.Kind == Binary:
-				z.Enabled = n != 0
-			case nr == 2 && z.Kind == Number:
-				z.Number = toFloat(uint32(n))
-			case nr == 2:
-				z.Text = string(d)
-			}
-		})
-		if err != nil {
+		if err := f(msgType, b); err != nil {
 			return err
 		}
-		f(z)
 	}
 }
 

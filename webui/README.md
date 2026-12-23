@@ -90,6 +90,12 @@ Different port: `BRENNERIO_HTTPS_PORT=9443 docker compose up -d`.
 
 If the device does not show up: hold the BOOT button, plug USB in again, let go. Alternatively, download the file and flash it with https://web.esphome.io.
 
+### Device log
+
+If values are missing, open the “Values” page and press “Show log” under “Device log”. You see live what the device reports,
+starting with its configuration, and can save it as a file. To also see every telegram from the bus, tick
+“Log every telegram” in step 1 under “More options” and flash the firmware again.
+
 ### Testing without a device
 
 The dry run shows the whole process from flashing to connecting, without flashing or saving anything. The firmware has to be built once for that.

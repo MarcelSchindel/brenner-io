@@ -67,6 +67,8 @@ function notice() {
 }
 const sentence = s => s ? s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.') : '';
 
+const message = (id, t, good) => { const e = $('#' + id); if (!e) return; e.hidden = !t; e.className = 'msg ' + (good === true ? 'good' : good === false ? 'bad' : ''); e.textContent = t; };
+
 // --- Charts
 const NS = 'http://www.w3.org/2000/svg';
 function ticks(min, max, n = 4) {
@@ -296,12 +298,35 @@ S.oil = m => {
 
 S.values = m => {
   if (!Z.mode) return S.welcome(m);
-  m.innerHTML = `<h1>${tr('All values')}</h1><section class="card"><div class="scroll" style="max-height:none"><table><thead><tr><th>Name</th><th class="r">${tr('Value</th><th class="r">Changed')}</th></tr></thead><tbody id="t"></tbody></table></div></section><section class="card"><h2>${tr('Log')}</h2><ul class="list" id="events"></ul></section>`;
+  m.innerHTML = `<h1>${tr('All values')}</h1><section class="card"><div class="scroll" style="max-height:none"><table><thead><tr><th>Name</th><th class="r">${tr('Value</th><th class="r">Changed')}</th></tr></thead><tbody id="t"></tbody></table></div></section><section class="card"><h2>${tr('Log')}</h2><ul class="list" id="events"></ul></section>${Z.mode === 'device' ? `<section class="card" id="device-log"><h2>${tr('Device log')}</h2><p class="muted">${tr('What the device itself reports, live. Useful when values are missing.')}</p><div class="buttons" style="margin-top:16px"><button class="soft" id="b-log">${tr('Show log')}</button><button class="soft" id="b-log-save" hidden>${tr('Save as file')}</button></div><p class="msg" id="log-m" hidden style="margin-top:14px"></p><pre class="log" id="dev-log" tabindex="0" hidden style="margin-top:16px;height:420px"></pre></section>` : ''}`;
+  let log = null;
+  if ($('#device-log')) {
+    const l = $('#dev-log'), b = $('#b-log');
+    const stop = () => { log?.close(); log = null; b.textContent = tr('Show log'); };
+    b.onclick = () => {
+      if (log) return stop();
+      l.textContent = ''; l.hidden = false; $('#b-log-save').hidden = false; b.textContent = tr('Stop'); message('log-m', tr('Connecting to the device …'));
+      log = new EventSource('api/device/log');
+      log.onmessage = e => {
+        $('#log-m').hidden = true;
+        const atBottom = l.scrollTop + l.clientHeight > l.scrollHeight - 40;
+        for (const { time, text } of JSON.parse(e.data) || []) {
+          const line = document.createElement('span'), d = new Date(time); line.className = text.startsWith('[E]') ? 'error' : text.startsWith('[W]') ? 'warning' : '';
+          line.textContent = `${d.toLocaleTimeString('de-DE')}.${String(d.getMilliseconds()).padStart(3, '0')} ${text}\n`; l.append(line);
+        }
+        while (l.childElementCount > 3000) l.firstChild.remove();
+        if (atBottom) l.scrollTop = l.scrollHeight;
+      };
+      log.addEventListener('end', e => { stop(); message('log-m', sentence(trServer(JSON.parse(e.data))), false); });
+      log.onerror = () => { stop(); message('log-m', tr('Lost connection to the server.'), false); };
+    };
+    $('#b-log-save').onclick = () => { const a = Object.assign(document.createElement('a'), { download: 'brennerio-log.txt', href: URL.createObjectURL(new Blob([l.textContent], { type: 'text/plain' })) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  }
   const update = () => {
     $('#t').innerHTML = Object.values(Z.values).sort((a, b) => tr(a.name).localeCompare(tr(b.name), LOCALE)).map(x => `<tr><td>${esc(tr(x.name))}</td><td class="r"><b style="font-weight:600">${x.value == null ? '–' : x.kind === 'binary' ? tr(x.value ? 'on' : 'off') : x.kind === 'number' ? `${fmt(x.value, x.decimals)} ${esc(x.unit || '')}` : esc(trServer(x.value))}</b></td><td class="r muted">${x.time ? dayTime(x.time) : ''}</td></tr>`).join('') || ('<tr><td class="muted">' + tr('No values yet') + '</td></tr>');
   };
   update(); api('events').then(e => { if ($('#events')) $('#events').innerHTML = e.map(x => `<li><span>${esc(trServer(x.text))}</span><time>${dayTime(x.time)}</time></li>`).join('') || ('<li class="muted">' + tr('Nothing yet') + '</li>'); }).catch(() => { });
-  return { update };
+  return { update, end: () => log?.close() };
 };
 
 let usbRunning = false;
@@ -310,7 +335,6 @@ S.setup = m => {
   m.innerHTML = ('<p class="load">' + tr('Loading …') + '</p>');
   const field = (id, name, value, hint = '', extra = '') => `<label>${name}<input id="${id}" value="${esc(value)}" autocomplete="off" ${extra}>${hint ? `<small>${hint}</small>` : ''}</label>`;
   const fmtInput = x => x ? LANG === 'de' ? String(x).replace('.', ',') : String(x) : '';
-  const message = (id, t, good) => { const e = $('#' + id); if (!e) return; e.hidden = !t; e.className = 'msg ' + (good === true ? 'good' : good === false ? 'bad' : ''); e.textContent = t; };
   const busy = async (button, id, f) => { button.disabled = true; message(id, tr('One moment …')); try { await f(); } catch (x) { message(id, x.message, false); } finally { button.disabled = false; fwStatus(); } };
 
   function render() {

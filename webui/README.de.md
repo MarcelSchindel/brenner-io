@@ -90,6 +90,13 @@ Anderer Port: `BRENNERIO_HTTPS_PORT=9443 docker compose up -d`.
 
 Taucht das Gerät nicht auf: BOOT-Taste halten, USB neu einstecken, loslassen. Alternativ die Datei herunterladen und über https://web.esphome.io aufspielen.
 
+### Gerätelog
+
+Fehlen Werte, öffne die Seite „Werte“ und drück unter „Gerätelog“ auf „Log anzeigen“. Du siehst live, was das Gerät
+meldet, angefangen mit seiner Konfiguration, und kannst es als Datei sichern. Willst du auch jedes Telegramm vom Bus
+sehen, setz in Schritt 1 unter „Weitere Einstellungen“ den Haken bei „Jedes Telegramm protokollieren“ und spiel die
+Firmware neu auf.
+
 ### Testen ohne Gerät
 
 „Probelauf ohne Gerät“ zeigt den ganzen Ablauf vom Aufspielen bis zum Verbinden, ohne etwas aufzuspielen oder zu speichern. Die Firmware muss dafür einmal gebaut sein.
