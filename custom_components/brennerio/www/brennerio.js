@@ -27,6 +27,7 @@ const DE = {
   "The burner is taking a break": "Der Brenner macht Pause",
   "No values right now": "Gerade keine Werte",
   "Brenner:IO cannot be reached right now or is still being set up.": "Brenner:IO ist gerade nicht erreichbar oder wird noch eingerichtet.",
+  "Test: the device makes these values up. They do not come from a boiler.": "Test: Diese Werte denkt sich das Gerät aus. Sie kommen nicht von einer Heizung.",
   "Demo: these values are made up.": "Demo: Diese Werte sind erfunden.",
   "Brenner:IO has no connection to the device at the boiler right now.": "Brenner:IO hat gerade keine Verbindung zum Gerät an der Heizung.",
   "The device is running but receives nothing from the boiler. Is the jack plugged in firmly?": "Das Gerät läuft, empfängt aber nichts von der Heizung. Sitzt der Klinkenstecker fest?",
@@ -212,6 +213,7 @@ class BrennerPanel extends Base {
     this.$('#url').href = v.url + '/#setup';
     const st = w('fault');
     if (!v.ok) this._say(tServer(v.error), true);
+    else if (d.connection.simulated) this._say(t('Test: the device makes these values up. They do not come from a boiler.'));
     else if (isFault(st)) this._say(t('⚠ Boiler fault: {f}', { f: tServer(st) }), true);
     else if (v.demo) this._say(t('Demo: these values are made up.'));
     else if (!known) this._say(t('Brenner:IO has no connection to the device at the boiler right now.'), true);

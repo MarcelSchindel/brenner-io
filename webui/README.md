@@ -59,7 +59,8 @@ The dry run shows the whole process from flashing to connecting, without flashin
 ### Testing without a boiler
 
 With "Test with made-up values", the device simulates a boiler for itself (using the free pin IO21).
-For real use, build and flash the firmware again without this option.
+The web interface shows a notice as long as this is the case.
+For real use, build and flash the firmware again without this option, then use "Delete recording" at the end of the setup page to remove the made-up history.
 
 ## Oil consumption
 

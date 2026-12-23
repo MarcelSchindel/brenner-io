@@ -72,7 +72,7 @@ type State struct {
 
 // Info describes the device.
 type Info struct {
-	Name, DisplayName, MAC, Version, Model, Built string
+	Name, DisplayName, MAC, Version, Model, Built, Project string
 }
 
 var (
@@ -315,6 +315,8 @@ func (v *Connection) Introduce() (Info, []Entity, error) {
 					inf.Built = string(d)
 				case 6:
 					inf.Model = string(d)
+				case 8:
+					inf.Project = string(d)
 				case 13:
 					inf.DisplayName = string(d)
 				}

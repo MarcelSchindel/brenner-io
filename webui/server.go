@@ -101,6 +101,7 @@ func NewWebServer(k *Core, w *Workshop, noLogin bool, httpsPort string) http.Han
 	g("POST /api/device", s.device)
 	g("POST /api/device/test", s.deviceTest)
 	g("POST /api/mode", s.mode)
+	g("DELETE /api/recording", func(http.ResponseWriter, *http.Request) (any, error) { return true, s.k.DeleteRecording() })
 	g("GET /api/history", s.history)
 	g("GET /api/burner-runs", s.burnerRuns)
 	g("GET /api/days", func(_ http.ResponseWriter, r *http.Request) (any, error) {

@@ -6,6 +6,10 @@ substitutions:
 esphome:
   name: brennerio-test
   friendly_name: "Brenner:IO TEST"
+  # Tells the web interface that the values are made up
+  project:
+    name: marcelschindel.brennerio-simulation
+    version: "1.0"
 
 packages:
   sensors:

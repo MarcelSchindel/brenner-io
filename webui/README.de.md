@@ -59,7 +59,8 @@ Taucht das Gerät nicht auf: BOOT-Taste halten, USB neu einstecken, loslassen. A
 ### Testen ohne Heizung
 
 Mit „Mit erfundenen Werten testen“ spielt sich das Gerät selbst eine Heizung vor (über den freien Pin IO21).
-Für den echten Betrieb die Firmware danach ohne diesen Haken neu bauen und aufspielen.
+Solange das so ist, zeigt die Oberfläche einen Hinweis.
+Für den echten Betrieb die Firmware danach ohne diesen Haken neu bauen und aufspielen und dann unten in der Einrichtung mit „Aufzeichnung löschen“ den erfundenen Verlauf entfernen.
 
 ## Ölverbrauch
 

@@ -40,6 +40,8 @@ type Settings struct {
 	Firmware           FirmwareOptions `json:"firmware"`
 	MQTT               MQTTAccess      `json:"mqtt"`
 	HAToken            string          `json:"ha_token"` // read-only access for the integration
+	SimulatedBuild     string          `json:"simulated_build,omitempty"`
+	TestRecording      bool            `json:"test_recording,omitempty"` // the recording contains made-up values from a test
 }
 
 // Reading is a current value.
@@ -60,6 +62,8 @@ type ConnectionStatus struct {
 	Name      string `json:"name,omitempty"`
 	Version   string `json:"version,omitempty"`
 	Model     string `json:"model,omitempty"`
+	Simulated bool   `json:"simulated,omitempty"` // the device makes its values up
+	TestData  bool   `json:"test_data,omitempty"` // real values, but the recording still contains made-up ones
 }
 
 // Core ties everything together: settings, readings, store and the active source.
@@ -142,10 +146,28 @@ func (k *Core) Changed() <-chan struct{} {
 }
 
 // Restart stops the active source and starts the configured one.
-func (k *Core) Restart() error {
+func (k *Core) Restart() error { return k.restart(false) }
+
+// DeleteRecording removes history, consumption, events and tank entries of the boiler. Settings stay.
+func (k *Core) DeleteRecording() error {
+	if k.CurrentSettings().Mode != "device" {
+		return errors.New("switch back from the demo to the device first")
+	}
+	return k.restart(true)
+}
+
+func (k *Core) restart(deleteRecording bool) error {
 	k.switching.Lock()
 	defer k.switching.Unlock()
 	k.stopSource()
+	if deleteRecording {
+		if err := os.RemoveAll(filepath.Join(k.dir, "boiler")); err != nil {
+			return err
+		}
+		if err := k.Update(func(e *Settings) { e.TestRecording = false }); err != nil {
+			return err
+		}
+	}
 	k.mu.Lock()
 	e := k.e
 	k.readings = map[string]*Reading{}
@@ -277,6 +299,18 @@ func (k *Core) clearReadings() {
 	k.notify()
 }
 
+// isSimulated recognizes firmware that simulates a boiler and remembers that its values were recorded.
+func (k *Core) isSimulated(inf esphome.Info) bool {
+	e := k.CurrentSettings()
+	simulated := inf.Project == simulationProject || inf.Built != "" && inf.Built == e.SimulatedBuild || builtWithSimulation(filepath.Join(k.dir, "firmware"), inf.Built)
+	if simulated && (!e.TestRecording || e.SimulatedBuild != inf.Built) {
+		if err := k.Update(func(e *Settings) { e.SimulatedBuild, e.TestRecording = inf.Built, true }); err != nil {
+			logf("settings: %v", err)
+		}
+	}
+	return simulated
+}
+
 func (k *Core) connectOnce(ctx context.Context, host, apiKey string, onConnect func()) (time.Duration, error) {
 	v, err := esphome.Connect(ctx, host, apiKey)
 	if err != nil {
@@ -304,7 +338,9 @@ func (k *Core) connectOnce(ctx context.Context, host, apiKey string, onConnect f
 	k.readings = fresh
 	k.mu.Unlock()
 	onConnect()
-	k.setConnection(ConnectionStatus{State: "connected", Text: "Connected to " + host, Name: inf.DisplayName, Version: inf.Version, Model: inf.Model})
+	simulated := k.isSimulated(inf)
+	k.setConnection(ConnectionStatus{State: "connected", Text: "Connected to " + host, Name: inf.DisplayName, Version: inf.Version, Model: inf.Model,
+		Simulated: simulated, TestData: !simulated && k.CurrentSettings().TestRecording})
 	k.store.Event(start, "connected", "Connected to "+host)
 	err = v.Receive(ctx, func(z esphome.State) {
 		key, ok := names[z.Key]
