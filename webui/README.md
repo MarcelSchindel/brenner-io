@@ -58,6 +58,45 @@ The container needs a current `lxc-pve` on the host, otherwise Docker stops with
 
 </details>
 
+### Behind a reverse proxy
+
+Works behind Caddy, Traefik and similar proxies without changing anything in the container. Always forward to port 8080
+(http), not to 8443 with its self-issued certificate, and use a subdomain of its own.
+
+**Caddy**
+
+```
+brennerio.example.com {
+    reverse_proxy 192.168.1.20:8080
+}
+```
+
+**Traefik** (dynamic configuration; adjust the entry point and certificate resolver to your names)
+
+```yaml
+http:
+  routers:
+    brennerio:
+      rule: Host(`brennerio.example.com`)
+      entryPoints: [websecure]
+      service: brennerio
+      tls:
+        certResolver: letsencrypt
+  services:
+    brennerio:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.20:8080
+```
+
+Replace `192.168.1.20` with the address of the server running Brenner:IO.
+
+- With a valid certificate, flashing via USB works without a browser warning.
+- Home Assistant can keep using `http://<address of the server>:8080`, so it does not depend on the proxy.
+- The web interface can change the firmware. Preferably make it reachable only at home or through a VPN.
+- If the proxy has a login of its own (e.g. Authelia), `BRENNERIO_NO_LOGIN: "1"` in `compose.yaml` turns off the one of
+  Brenner:IO. Port 8080 is then open without a password, so block it for everyone except the proxy and Home Assistant.
+
 ## Two variants
 
 In `compose.yaml` under `target`:
@@ -136,7 +175,7 @@ Heating costs are not based on the daily price but on what you paid: when you re
 
 - Everything is in the `data` volume: readings as text files, settings and tank log as JSON. Raw readings are kept for 40 days, hourly and daily values permanently.
 - `settings.json` contains the API key and the update password in plain text, so treat backups accordingly.
-- Port 8080 is unencrypted, port 8443 uses a self-issued certificate. Only make it reachable from outside through a VPN or a reverse proxy with HTTPS.
+- Port 8080 is unencrypted, port 8443 uses a self-issued certificate. Only make it reachable from outside through a VPN or a [reverse proxy with HTTPS](#behind-a-reverse-proxy).
 - Forgot the password: stop the container, empty the `password` entry in `settings.json`, start it, set a new one immediately.
 - `BRENNERIO_NO_LOGIN=1` turns off the login. Only use it behind a login of your own such as Authelia.
 - It only reads. It cannot change anything on the boiler.
