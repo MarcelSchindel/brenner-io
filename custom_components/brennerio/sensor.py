@@ -72,7 +72,7 @@ class BrennerSensor(BrennerEntity, SensorEntity):
         self._attr_native_unit_of_measurement = unit
         if group == "oil" or value["kind"] == "number":
             self._attr_suggested_display_precision = value.get("decimals", 0)
-        if k.is_demo:
+        if k.made_up:
             # Made-up values do not belong in the long-term statistics
             self._attr_state_class = None
 

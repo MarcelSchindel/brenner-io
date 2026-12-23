@@ -25,11 +25,11 @@ Danach Home Assistant neu starten.
 
 ## Einrichten
 
-1. In der Brenner:IO-Oberfläche unter „Einrichtung“, Schritt 4, stehen Adresse und Zugangsschlüssel. Dort auf „In Home Assistant einrichten“ klicken.
+1. In der Brenner:IO-Oberfläche unter „Einrichtung“, Schritt 4, stehen Adresse und Zugangsschlüssel. Dort auf „2. In Home Assistant einrichten“ klicken.
    Alternativ in Home Assistant: Einstellungen, Geräte & Dienste, Integration hinzufügen, „Brenner:IO“.
 2. Beides einsetzen, fertig. Das Dashboard steht links in der Seitenleiste.
 
-Läuft die Oberfläche im Demo-Modus, legt Home Assistant ein eigenes Gerät „Brenner:IO Demo“ an. Erfundene Werte landen nicht in der Langzeitstatistik.
+Läuft die Oberfläche im Demo-Modus, legt Home Assistant ein eigenes Gerät „Brenner:IO Demo“ an. Erfundene Werte landen nicht in der Langzeitstatistik, weder aus der Demo noch von einem Gerät im Testbetrieb.
 Mit dem echten Gerät die Integration noch einmal hinzufügen und die Demo löschen.
 
 Benötigt Home Assistant 2026.3 oder neuer, getestet mit 2026.12.3.

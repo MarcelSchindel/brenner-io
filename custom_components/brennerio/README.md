@@ -29,7 +29,7 @@ Then restart Home Assistant.
    Alternatively in Home Assistant: Settings, Devices & services, Add integration, "Brenner:IO".
 2. Enter both, done. The dashboard is in the sidebar on the left.
 
-If the web interface is in demo mode, Home Assistant creates a separate "Brenner:IO Demo" device. Made-up values do not end up in the long-term statistics.
+If the web interface is in demo mode, Home Assistant creates a separate "Brenner:IO Demo" device. Made-up values do not end up in the long-term statistics, neither from the demo nor from a device in test mode.
 With the real device, add the integration once more and delete the demo.
 
 Requires Home Assistant 2026.3 or newer, tested with 2026.12.3.

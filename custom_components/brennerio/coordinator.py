@@ -29,6 +29,7 @@ class BrennerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL)
         self.brenner = BrennerClient(async_get_clientsession(hass), entry.data[CONF_URL], entry.data[CONF_TOKEN])
         self.is_demo: bool = entry.data["demo"]
+        self._simulated: bool | None = None
 
     @property
     def identifier(self) -> str:
@@ -39,6 +40,11 @@ class BrennerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def online(self) -> bool:
         """Are values coming in from the boiler?"""
         return self.last_update_success and self.data["connection"]["state"] in ("connected", "demo")
+
+    @property
+    def made_up(self) -> bool:
+        """Demo, or a device that simulates a boiler for a test."""
+        return self.is_demo or bool(self._simulated)
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -54,4 +60,13 @@ class BrennerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if self.is_demo
                 else "The web interface is in demo mode or not set up"
             )
+        # Only known while the device is connected
+        if data["connection"]["state"] == "connected":
+            simulated = data["connection"].get("simulated", False)
+            if self._simulated is not None and simulated != self._simulated:
+                # Test and real operation differ in what goes into the statistics
+                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            self._simulated = simulated
+        elif self._simulated is None:
+            self._simulated = False
         return data
