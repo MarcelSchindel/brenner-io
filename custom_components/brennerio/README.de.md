@@ -17,7 +17,11 @@ Die Integration liest nur, verstellen kann sie nichts.
 
 ## Installieren
 
-**Mit HACS**: HACS öffnen, oben rechts im Menü „Benutzerdefinierte Repositories“, `https://github.com/MarcelSchindel/brenner-io` als Typ „Integration“ hinzufügen, „Brenner:IO“ herunterladen.
+**Mit einem Klick:** [Brenner:IO im Marketplace öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=MarcelSchindel&repository=brenner-io&category=integration) und „Installieren“ wählen.
+Brenner:IO steht nicht im Katalog, deshalb will der Marketplace beim ersten Mal mit einem GitHub-Konto verbunden werden.
+
+**Klappt der Link nicht:** Einstellungen, Marketplace, „Über Link hinzufügen“, `https://github.com/MarcelSchindel/brenner-io` einsetzen.
+Vor Home Assistant 2026.11: HACS, Menü oben rechts, „Benutzerdefinierte Repositories“, dieselbe Adresse mit Typ „Integration“.
 
 **Von Hand:** den Ordner `custom_components/brennerio` in den Ordner `custom_components` neben der `configuration.yaml` kopieren.
 
@@ -25,7 +29,7 @@ Danach Home Assistant neu starten.
 
 ## Einrichten
 
-1. In der Brenner:IO-Oberfläche unter „Einrichtung“, Schritt 4, stehen Adresse und Zugangsschlüssel. Dort auf „2. In Home Assistant einrichten“ klicken.
+1. In der Brenner:IO-Oberfläche unter „Einrichtung“, Schritt 4, stehen Adresse und Zugangsschlüssel. Dort auf „In Home Assistant einrichten“ klicken.
    Alternativ in Home Assistant: Einstellungen, Geräte & Dienste, Integration hinzufügen, „Brenner:IO“.
 2. Beides einsetzen, fertig. Das Dashboard steht links in der Seitenleiste.
 

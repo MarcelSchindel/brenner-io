@@ -17,7 +17,11 @@ The integration only reads, it cannot change anything.
 
 ## Install
 
-**With HACS:** open HACS, "Custom repositories" in the menu at the top right, add `https://github.com/MarcelSchindel/brenner-io` as type "Integration", download "Brenner:IO".
+**With one click:** [open Brenner:IO in the Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=MarcelSchindel&repository=brenner-io&category=integration) and choose "Install".
+Brenner:IO is not in the catalog, so the Marketplace wants to be connected to a GitHub account the first time.
+
+**If the link does not work:** Settings, Marketplace, "Add from link", paste `https://github.com/MarcelSchindel/brenner-io`.
+Before Home Assistant 2026.11: HACS, menu at the top right, "Custom repositories", the same address with type "Integration".
 
 **By hand:** copy the folder `custom_components/brennerio` into the `custom_components` folder next to `configuration.yaml`.
 
